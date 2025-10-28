@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "Create a ec2 server with sg using CF"
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    Description: Enter EC2 Instance Type
+    AllowedValues: 
+      - t2.micro
+      - t2.small
+      - t2.medium
+      - t3.micro 
+    ConstraintDescription: must be a valid EC2 instance type fro the list above
+Resources:
+  MySecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow SSH 
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+
+  MyEC2Instane: 
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: ami-0199d4b5b8b4fde0e
+      # KeyName: !Ref KeyName
+      SecurityGroupIds:
+        - !Ref MySecurityGroup
+      Tags: 
+        - Key: Name
+          Value: MyEC2Instane-demo
+  MyELB:
+    Type: AWS::ElasticLoadBalancing::LoadBalancer
+    Properties:
+      SecurityGroups:
+        - !Ref MySecurityGroup
+      Instances:
+        - !Ref MyEC2Instane
+      Listeners:
+        - LoadBalancerPort: 443
+          InstancePort: 443
+          Protocol: HTTPS
+          InstanceProtocol: HTTP|HTTPS|TCP|SSL
+        - LoadBalancerPort: '443'
+          InstancePort: '443'
+          Protocol: HTTPS
+          InstanceProtocol: HTTPS
+      Tags: 
+        - Key: Name
+          Value: MyELB
+
+
+Outputs: 
+  InstanceId: 
+    Description: The instance id of the ec2
+    Value : !Ref MyEC2Instane
+  ELBId:
+    Description: ELB id
+    Value: !Ref MyELB   
