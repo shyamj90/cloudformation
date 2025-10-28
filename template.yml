@@ -44,19 +44,16 @@ Resources:
   MyELB:
     Type: AWS::ElasticLoadBalancing::LoadBalancer
     Properties:
-      SecurityGroups:
-        - !Ref MySecurityGroup
+      Subnets: 
+        - subnet-07eef5a1ff85b90cf    
       Instances:
         - !Ref MyEC2Instane
       Listeners:
-        - LoadBalancerPort: 443
-          InstancePort: 443
-          Protocol: HTTPS
-          InstanceProtocol: HTTP|HTTPS|TCP|SSL
-        - LoadBalancerPort: '443'
-          InstancePort: '443'
-          Protocol: HTTPS
-          InstanceProtocol: HTTPS
+        - LoadBalancerPort: 80
+          InstancePort: 80
+          Protocol: HTTP
+          InstanceProtocol: HTTP
+
       Tags: 
         - Key: Name
           Value: MyELB
