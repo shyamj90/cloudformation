@@ -11,6 +11,11 @@ Parameters:
       - t2.medium
       - t3.micro 
     ConstraintDescription: must be a valid EC2 instance type fro the list above
+
+Conditions:
+  CreateInstance: !Equals [!Ref InstanceType, t3.micro]
+  CreateLB: !Equals [!Ref InstanceType, t3.micro]
+
 Resources:
   MySecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -32,6 +37,7 @@ Resources:
 
   MyEC2Instane: 
     Type: AWS::EC2::Instance
+    Condition: CreateInstance
     Properties:
       InstanceType: !Ref InstanceType
       ImageId: ami-0199d4b5b8b4fde0e
@@ -43,6 +49,7 @@ Resources:
           Value: MyEC2Instane-demo
   MyELB:
     Type: AWS::ElasticLoadBalancing::LoadBalancer
+    Condition: CreateLB
     Properties:
       Subnets: 
         - subnet-07eef5a1ff85b90cf    
